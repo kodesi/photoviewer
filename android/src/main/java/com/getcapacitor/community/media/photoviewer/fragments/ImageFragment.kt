@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +15,7 @@ import android.view.animation.AnimationUtils
 import android.widget.ImageButton
 import android.widget.RelativeLayout
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -89,19 +89,12 @@ class ImageFragment : Fragment() {
             activity?.runOnUiThread( java.lang.Runnable {
                 view.isFocusableInTouchMode = true;
                 view.requestFocus();
-                view.setOnKeyListener(object: View.OnKeyListener {
-                    override fun onKey(v: View?, keyCode: Int, event: KeyEvent): Boolean {
-                        // if the event is a key down event on the enter button
-                        if (event.action == KeyEvent.ACTION_DOWN &&
-                            keyCode == KeyEvent.KEYCODE_BACK
-                        ) {
-                            backPressed()
-                            return true
-                        }
-                        return false
-                    }
-                })
+            })
 
+            activity?.onBackPressedDispatcher?.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    backPressed()
+                }
             })
 
             return view

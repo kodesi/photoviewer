@@ -14,6 +14,8 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import com.getcapacitor.community.media.photoviewer.Notifications.MyRunnable;
 import com.getcapacitor.community.media.photoviewer.Notifications.NotificationCenter;
+import java.io.File;
+import java.io.IOException;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -56,6 +58,18 @@ public class PhotoViewerPlugin extends Plugin {
             } else {
                 call.reject(PERMISSION_DENIED_ERROR);
             }
+        }
+    }
+
+    private boolean isAppFile(String url) {
+        String path = url.contains("_capacitor_file_")
+            ? url.substring(url.indexOf("_capacitor_file_") + "_capacitor_file_".length())
+            : url.replaceFirst("^file:(//)?", "");
+        try {
+            String appFolder = getContext().getDataDir().getCanonicalPath() + File.separator;
+            return new File(path).getCanonicalPath().startsWith(appFolder);
+        } catch (IOException e) {
+            return false;
         }
     }
 
@@ -108,7 +122,7 @@ public class PhotoViewerPlugin extends Plugin {
             try {
                 JSONObject obj = images.getJSONObject(i);
                 String url = obj.getString("url");
-                if (url.startsWith("file:") || url.contains("_capacitor_file_")) {
+                if ((url.startsWith("file:") || url.contains("_capacitor_file_")) && !isAppFile(url)) {
                     isRequired = true;
                     break;
                 }
