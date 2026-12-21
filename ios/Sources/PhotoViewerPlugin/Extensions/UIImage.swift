@@ -10,6 +10,11 @@ import UIKit
 extension UIImage {
 
     func getImage(path: String, placeHolder: String?) -> UIImage? {
+        if let filePath = capacitorFilePath(of: path),
+           let data = FileManager.default.contents(atPath: filePath),
+           let image = UIImage(data: data) {
+            return image
+        }
         let appPath: String = NSSearchPathForDirectoriesInDomains(.applicationDirectory,
                                                                   .userDomainMask,
                                                                   true)[0]
@@ -63,6 +68,14 @@ extension UIImage {
         }
         return retImg
 
+    }
+    private func capacitorFilePath(of url: String) -> String? {
+        let prefix = "capacitor://localhost/_capacitor_file_"
+        guard url.hasPrefix(prefix) else {
+            return nil
+        }
+        let path = String(url.dropFirst(prefix.count))
+        return path.removingPercentEncoding ?? path
     }
     private func getApplicationId(appPath: String) -> String {
         var retPath: String = ""
